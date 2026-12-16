@@ -47,6 +47,15 @@ function schedule() {
   }, 1000 - (Date.now() % 1000) + 5);
 }
 
+// Leave no timer behind once the last countdown stops.
+function unregister(countdown) {
+  running.delete(countdown);
+  if (!running.size && clock) {
+    clearTimeout(clock);
+    clock = null;
+  }
+}
+
 function store() {
   try {
     return window.localStorage;
@@ -177,7 +186,7 @@ export class Countdown {
   }
 
   stop() {
-    running.delete(this);
+    unregister(this);
     return this;
   }
 
@@ -282,7 +291,7 @@ export class Countdown {
   _complete() {
     if (this._done) return;
     this._done = true;
-    running.delete(this);
+    unregister(this);
     const o = this.options;
     this.render(0);
     this.el.setAttribute('data-state', 'complete');
