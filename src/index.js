@@ -1,6 +1,6 @@
 import { css } from './styles.js';
 import { parseTarget, parseDuration, breakdown, UNITS } from './time.js';
-import { number, unitLabel, compact } from './format.js';
+import { number, unitLabel, compact, spoken } from './format.js';
 
 export { parseTarget, parseDuration };
 
@@ -16,6 +16,12 @@ const DEFAULTS = {
   completeMessage: '',
   theme: 'auto',
   label: '',
+  announce: 'minute',
+  strings: {
+    remaining: '{time} remaining',
+    lessThanMinute: 'Less than a minute remaining',
+    complete: 'Countdown finished',
+  },
   autoStart: true,
   injectStyles: true,
   nonce: '',
@@ -63,6 +69,7 @@ export class Countdown {
     if (existing) existing.destroy();
     this.el = el;
     this.options = { ...DEFAULTS, ...options };
+    this.options.strings = { ...DEFAULTS.strings, ...(options && options.strings) };
     this._original = el.innerHTML;
     this._attrs = ATTRS.map((name) => [name, el.getAttribute(name)]);
     instances.set(el, this);
@@ -97,6 +104,17 @@ export class Countdown {
     this._display = h(o.format === 'compact' ? 'span' : 'div', 'ctw-display');
     this._display.setAttribute('aria-hidden', 'true');
     el.appendChild(this._display);
+    // The visual digits are hidden from screen readers; this polite live
+    // region carries a sentence that only changes once a minute, so assistive
+    // technology is not flooded with an update every second.
+    this._said = null;
+    this._sr = null;
+    if (o.announce !== 'off') {
+      this._sr = h('span', 'ctw-sr');
+      this._sr.setAttribute('aria-live', 'polite');
+      this._sr.setAttribute('aria-atomic', 'true');
+      el.appendChild(this._sr);
+    }
   }
 
   _resolveTarget() {
@@ -157,6 +175,7 @@ export class Countdown {
     const parts = breakdown(ms, this.units);
     const shown = this._visible(parts);
     const o = this.options;
+    if (ms > 0) this._say(ms);
 
     if (o.format === 'compact') {
       this._display.textContent = compact(parts, shown, this.locale);
@@ -201,6 +220,18 @@ export class Countdown {
     return parts;
   }
 
+  _say(ms) {
+    if (!this._sr) return;
+    const coarse = breakdown(ms, ['days', 'hours', 'minutes']);
+    const time = spoken(coarse, this.locale);
+    const s = this.options.strings;
+    const text = time ? s.remaining.replace('{time}', time) : s.lessThanMinute;
+    if (text !== this._said) {
+      this._said = text;
+      this._sr.textContent = text;
+    }
+  }
+
   _complete() {
     if (this._done) return;
     this._done = true;
@@ -215,6 +246,7 @@ export class Countdown {
       this._key = null;
       this._display.appendChild(message);
     }
+    if (this._sr) this._sr.textContent = o.completeMessage || o.strings.complete;
     this.el.dispatchEvent(new window.CustomEvent('countdown:complete', { bubbles: true, detail: { countdown: this } }));
     if (typeof o.onComplete === 'function') o.onComplete(this);
   }
