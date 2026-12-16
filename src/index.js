@@ -1,0 +1,249 @@
+import { css } from './styles.js';
+import { parseTarget, parseDuration, breakdown, UNITS } from './time.js';
+import { number, unitLabel, compact } from './format.js';
+
+export { parseTarget, parseDuration };
+
+const DEFAULTS = {
+  to: null,
+  timeZone: '',
+  format: 'full',
+  units: UNITS,
+  labels: 'long',
+  locale: '',
+  pad: true,
+  trim: false,
+  completeMessage: '',
+  theme: 'auto',
+  label: '',
+  autoStart: true,
+  injectStyles: true,
+  nonce: '',
+  onTick: null,
+  onComplete: null,
+};
+
+const ATTRS = ['class', 'data-format', 'data-theme', 'data-state', 'role', 'aria-label'];
+const instances = new WeakMap();
+
+// One shared timer for every running countdown, aligned to the start of
+// each second so all instances on a page change together.
+const running = new Set();
+let clock = null;
+
+function schedule() {
+  if (clock || !running.size) return;
+  clock = setTimeout(() => {
+    clock = null;
+    running.forEach((c) => c.tick());
+    schedule();
+  }, 1000 - (Date.now() % 1000) + 5);
+}
+
+function h(tag, className) {
+  const node = document.createElement(tag);
+  node.className = className;
+  return node;
+}
+
+function injectStyles(nonce) {
+  if (document.getElementById('ctw-css')) return;
+  const style = document.createElement('style');
+  style.id = 'ctw-css';
+  if (nonce) style.setAttribute('nonce', nonce);
+  style.textContent = css;
+  document.head.appendChild(style);
+}
+
+export class Countdown {
+  constructor(element, options) {
+    const el = typeof element === 'string' ? document.querySelector(element) : element;
+    if (!el || el.nodeType !== 1) throw new TypeError('countdown-timer-widget: element not found');
+    const existing = instances.get(el);
+    if (existing) existing.destroy();
+    this.el = el;
+    this.options = { ...DEFAULTS, ...options };
+    this._original = el.innerHTML;
+    this._attrs = ATTRS.map((name) => [name, el.getAttribute(name)]);
+    instances.set(el, this);
+    this._setup();
+    if (this.options.autoStart) this.start();
+    else this.render();
+  }
+
+  static get(el) {
+    return instances.get(el) || null;
+  }
+
+  _setup() {
+    const o = this.options;
+    const el = this.el;
+    if (o.injectStyles) injectStyles(o.nonce);
+    const langEl = el.closest('[lang]');
+    this.locale = o.locale || (langEl && langEl.getAttribute('lang')) || undefined;
+    this.units = UNITS.filter((u) => o.units.indexOf(u) > -1);
+    if (!this.units.length) this.units = UNITS.slice();
+    this.target = this._resolveTarget();
+    this._done = false;
+    this._key = null;
+
+    el.classList.add('ctw');
+    el.setAttribute('data-format', o.format === 'compact' ? 'compact' : 'full');
+    el.setAttribute('data-theme', o.theme);
+    el.removeAttribute('data-state');
+    el.setAttribute('role', 'timer');
+    if (o.label) el.setAttribute('aria-label', o.label);
+    el.textContent = '';
+    this._display = h(o.format === 'compact' ? 'span' : 'div', 'ctw-display');
+    this._display.setAttribute('aria-hidden', 'true');
+    el.appendChild(this._display);
+  }
+
+  _resolveTarget() {
+    return parseTarget(this.options.to, this.options.timeZone || undefined);
+  }
+
+  start() {
+    if (this._done) return this;
+    running.add(this);
+    this.tick();
+    schedule();
+    return this;
+  }
+
+  stop() {
+    running.delete(this);
+    return this;
+  }
+
+  remaining() {
+    return Math.max(0, this.target - Date.now());
+  }
+
+  parts() {
+    return breakdown(this.remaining(), this.units);
+  }
+
+  tick() {
+    const ms = this.target - Date.now();
+    if (ms <= 0) {
+      this._complete();
+      return;
+    }
+    const parts = this.render(ms);
+    if (typeof this.options.onTick === 'function') this.options.onTick(parts, this);
+  }
+
+  // Leading units that are zero can be hidden (trim), keeping at least the
+  // smallest one.
+  _visible(parts) {
+    if (!this.options.trim) return this.units;
+    let i = 0;
+    while (i < this.units.length - 1 && parts[this.units[i]] === 0) i++;
+    return this.units.slice(i);
+  }
+
+  _label(unit, value) {
+    const labels = this.options.labels;
+    if (labels && typeof labels === 'object') {
+      const custom = labels[unit];
+      return Array.isArray(custom) ? custom[value === 1 ? 0 : 1] : custom || '';
+    }
+    return unitLabel(unit, value, this.locale, labels);
+  }
+
+  render(ms) {
+    if (ms === undefined) ms = this.remaining();
+    const parts = breakdown(ms, this.units);
+    const shown = this._visible(parts);
+    const o = this.options;
+
+    if (o.format === 'compact') {
+      this._display.textContent = compact(parts, shown, this.locale);
+      return parts;
+    }
+
+    const key = shown.join();
+    if (key !== this._key) {
+      this._key = key;
+      this._boxes = {};
+      this._display.textContent = '';
+      shown.forEach((unit) => {
+        const box = h('span', 'ctw-unit');
+        box.setAttribute('data-unit', unit);
+        const value = h('span', 'ctw-value');
+        box.appendChild(value);
+        const label = o.labels ? h('span', 'ctw-label') : null;
+        if (label) box.appendChild(label);
+        this._display.appendChild(box);
+        this._boxes[unit] = { value, label, last: null };
+      });
+    }
+
+    shown.forEach((unit) => {
+      const box = this._boxes[unit];
+      const text = number(parts[unit], this.locale, o.pad);
+      if (text !== box.last) {
+        box.value.textContent = text;
+        // Small "tick" animation on changed digits (off with reduced motion).
+        if (box.last !== null) {
+          box.value.classList.remove('ctw-anim');
+          void box.value.offsetWidth;
+          box.value.classList.add('ctw-anim');
+        }
+        box.last = text;
+      }
+      if (box.label) {
+        const label = this._label(unit, parts[unit]);
+        if (box.label.textContent !== label) box.label.textContent = label;
+      }
+    });
+    return parts;
+  }
+
+  _complete() {
+    if (this._done) return;
+    this._done = true;
+    running.delete(this);
+    const o = this.options;
+    this.render(0);
+    this.el.setAttribute('data-state', 'complete');
+    if (o.completeMessage) {
+      const message = h('p', 'ctw-message');
+      message.textContent = o.completeMessage;
+      this._display.textContent = '';
+      this._key = null;
+      this._display.appendChild(message);
+    }
+    this.el.dispatchEvent(new window.CustomEvent('countdown:complete', { bubbles: true, detail: { countdown: this } }));
+    if (typeof o.onComplete === 'function') o.onComplete(this);
+  }
+
+  // Change options (for example a new target) and start again.
+  update(options) {
+    this.stop();
+    this.options = { ...this.options, ...options };
+    this._setup();
+    if (this.options.autoStart) this.start();
+    else this.render();
+    return this;
+  }
+
+  // Stop and put the element back the way it was.
+  destroy() {
+    this.stop();
+    instances.delete(this.el);
+    const el = this.el;
+    this._attrs.forEach(([name, value]) => {
+      if (value === null) el.removeAttribute(name);
+      else el.setAttribute(name, value);
+    });
+    el.innerHTML = this._original;
+  }
+}
+
+export function createCountdown(element, options) {
+  return new Countdown(element, options);
+}
+
+export default { Countdown, createCountdown };
