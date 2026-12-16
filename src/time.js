@@ -67,3 +67,41 @@ export function parseTarget(to, timeZone) {
   if (!isFinite(ms)) throw new TypeError('countdown-timer-widget: invalid target date "' + to + '"');
   return ms;
 }
+
+const UNIT_MS = { w: 604800000, d: 86400000, h: 3600000, m: 60000, s: 1000 };
+
+// Evergreen durations: a number of ms, or text such as "48h", "2d 6h",
+// "1d12h30m" or "90m". Returns ms.
+export function parseDuration(input) {
+  if (typeof input === 'number') return input > 0 ? input : NaN;
+  const text = String(input || '').trim().toLowerCase();
+  if (/^\d+$/.test(text)) return Number(text);
+  const re = /(\d+(?:\.\d+)?)\s*([wdhms])/g;
+  let total = 0;
+  let used = '';
+  let m;
+  while ((m = re.exec(text))) {
+    total += parseFloat(m[1]) * UNIT_MS[m[2]];
+    used += m[0];
+  }
+  // Reject anything that is not made only of number + unit pairs.
+  return total > 0 && used.replace(/\s/g, '') === text.replace(/\s/g, '') ? total : NaN;
+}
+
+export const UNITS = ['days', 'hours', 'minutes', 'seconds'];
+const SECONDS = { days: 86400, hours: 3600, minutes: 60, seconds: 1 };
+
+// Splits the time left into the requested units. Seconds are rounded up so
+// the display reaches 0 exactly when the countdown ends. The largest unit
+// shown absorbs everything above it: with ['hours', 'minutes'], 1 day and
+// 2 hours is 26 hours.
+export function breakdown(ms, units) {
+  const list = UNITS.filter((u) => !units || units.indexOf(u) > -1);
+  let left = Math.max(0, Math.ceil(ms / 1000));
+  const parts = { total: Math.max(0, ms) };
+  list.forEach((unit) => {
+    parts[unit] = Math.floor(left / SECONDS[unit]);
+    left -= parts[unit] * SECONDS[unit];
+  });
+  return parts;
+}
