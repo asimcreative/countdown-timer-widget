@@ -33,12 +33,15 @@ export function zoneOffset(utcMs, timeZone) {
 }
 
 // The UTC instant at which the wall clock in `timeZone` shows the given
-// date and time. Two passes handle offsets that change around DST.
+// date and time. Two passes handle offsets that change around DST. A time
+// that does not exist (skipped when clocks go forward) moves forward by the
+// size of the gap, so 02:30 on a spring-forward night becomes 03:30.
 export function zonedTimeToUtc(y, mo, d, h, mi, s, timeZone) {
   const wall = Date.UTC(y, mo - 1, d, h, mi, s);
   const first = wall - zoneOffset(wall, timeZone);
   const second = wall - zoneOffset(first, timeZone);
-  return second;
+  if (second + zoneOffset(second, timeZone) === wall) return second;
+  return Math.max(first, second);
 }
 
 // Accepts a Date, a timestamp in ms, an ISO string with an offset
