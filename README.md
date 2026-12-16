@@ -2,7 +2,6 @@
 
 A tiny, dependency-free countdown timer for launches, sales, events and offers. Count down to a date in any IANA time zone, show days, hours, minutes and seconds or a compact clock, run evergreen timers that start on each visitor's first visit, and drop it in with data attributes. Screen readers hear the time left once a minute instead of every second. Under 6 kB min+gzip.
 
-[![npm](https://img.shields.io/npm/v/@asimcreative/countdown-timer-widget.svg)](https://www.npmjs.com/package/@asimcreative/countdown-timer-widget)
 [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size)
 [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json)
 [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts)
@@ -14,7 +13,7 @@ A tiny, dependency-free countdown timer for launches, sales, events and offers. 
 <div data-countdown="2027-01-01T00:00" data-time-zone="Asia/Karachi"
      data-complete-message="Happy New Year!">New Year in Karachi</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@asimcreative/countdown-timer-widget@1/dist/countdown-timer-widget.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/asimcreative/countdown-timer-widget@v1.0.1/dist/countdown-timer-widget.min.js"></script>
 ```
 
 That is all: the script finds every `[data-countdown]` element and starts it.
@@ -34,8 +33,10 @@ That is all: the script finds every `[data-countdown]` element and starts it.
 ## Install
 
 ```bash
-npm install @asimcreative/countdown-timer-widget
+npm install github:asimcreative/countdown-timer-widget
 ```
+
+Not on npm yet, so npm installs it straight from GitHub.
 
 ```js
 import { Countdown, autoInit } from '@asimcreative/countdown-timer-widget';
@@ -54,7 +55,7 @@ CommonJS works too: `const { Countdown } = require('@asimcreative/countdown-time
 ### Script tag
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@asimcreative/countdown-timer-widget@1/dist/countdown-timer-widget.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/asimcreative/countdown-timer-widget@v1.0.1/dist/countdown-timer-widget.min.js"></script>
 ```
 
 The UMD build exposes `window.CountdownTimerWidget` (`Countdown`, `createCountdown`, `autoInit`, `parseTarget`, `parseDuration`) and auto-initialises `[data-countdown]` elements when the page is ready. Add `data-manual` to the script tag to turn that off. An ES module build is at `dist/countdown-timer-widget.min.mjs`.
