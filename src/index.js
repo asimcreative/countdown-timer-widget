@@ -90,8 +90,9 @@ export class Countdown {
     this.options.strings = { ...DEFAULTS.strings, ...(options && options.strings) };
     this._original = el.innerHTML;
     this._attrs = ATTRS.map((name) => [name, el.getAttribute(name)]);
-    instances.set(el, this);
     this._setup();
+    // Registered only once setup succeeded, so a bad target leaves nothing behind.
+    instances.set(el, this);
     if (this.options.autoStart) this.start();
     else this.render();
   }
