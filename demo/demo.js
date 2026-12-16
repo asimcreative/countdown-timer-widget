@@ -112,7 +112,7 @@
     if (message) attrs.push('data-complete-message="' + esc(message) + '"');
     var open = '<div ' + (locale !== 'en' ? 'lang="' + locale + '"' + (rtl ? ' dir="rtl"' : '') + '\n     ' : '') + attrs.join('\n     ') + '>';
     var code = $('#snippet');
-    code.textContent = open + '</div>\n\n<script src="https://cdn.jsdelivr.net/npm/@asimcreative/countdown-timer-widget@1/dist/countdown-timer-widget.min.js"></script>';
+    code.textContent = open + '</div>\n\n<script src="https://cdn.jsdelivr.net/gh/asimcreative/countdown-timer-widget@v1.0.1/dist/countdown-timer-widget.min.js"></script>';
     window.demoHighlight(code);
   }
 
