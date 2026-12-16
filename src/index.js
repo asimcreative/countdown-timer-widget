@@ -14,6 +14,7 @@ const DEFAULTS = {
   pad: true,
   trim: false,
   completeMessage: '',
+  evergreen: null,
   theme: 'auto',
   label: '',
   announce: 'minute',
@@ -44,6 +45,14 @@ function schedule() {
     running.forEach((c) => c.tick());
     schedule();
   }, 1000 - (Date.now() % 1000) + 5);
+}
+
+function store() {
+  try {
+    return window.localStorage;
+  } catch (e) {
+    return null;
+  }
 }
 
 function h(tag, className) {
@@ -118,7 +127,45 @@ export class Countdown {
   }
 
   _resolveTarget() {
+    if (this.options.evergreen) return this._evergreen(false);
     return parseTarget(this.options.to, this.options.timeZone || undefined);
+  }
+
+  // Evergreen mode: every visitor gets the same duration from their first
+  // visit ("48h from when you arrived"). The start time is kept in
+  // localStorage under "ctw:<key>"; without storage it starts on each load.
+  _evergreenConfig() {
+    const ev = this.options.evergreen;
+    const cfg = typeof ev === 'object' && !Array.isArray(ev) ? ev : { duration: ev };
+    const duration = parseDuration(cfg.duration);
+    if (!duration) throw new TypeError('countdown-timer-widget: invalid evergreen duration "' + cfg.duration + '"');
+    return { duration, restart: !!cfg.restart, key: 'ctw:' + (cfg.key || this.el.id || 'evergreen') };
+  }
+
+  _evergreen(fresh) {
+    const { duration, restart, key } = this._evergreenConfig();
+    const storage = store();
+    const now = Date.now();
+    let start = fresh ? NaN : Number(storage && storage.getItem(key));
+    const expired = start + duration <= now;
+    if (!start || start > now || (expired && restart)) {
+      start = now;
+      if (storage) {
+        try { storage.setItem(key, String(start)); } catch (e) { /* storage full or blocked */ }
+      }
+    }
+    return start + duration;
+  }
+
+  // Evergreen only: forget this visitor's start time and begin again.
+  reset() {
+    if (!this.options.evergreen) return this;
+    this.stop();
+    this.target = this._evergreen(true);
+    this._done = false;
+    this.el.removeAttribute('data-state');
+    this._key = null;
+    return this.start();
   }
 
   start() {
@@ -249,6 +296,8 @@ export class Countdown {
     if (this._sr) this._sr.textContent = o.completeMessage || o.strings.complete;
     this.el.dispatchEvent(new window.CustomEvent('countdown:complete', { bubbles: true, detail: { countdown: this } }));
     if (typeof o.onComplete === 'function') o.onComplete(this);
+    // An evergreen timer with restart: true begins a new period right away.
+    if (o.evergreen && this._evergreenConfig().restart && this._done) this.reset();
   }
 
   // Change options (for example a new target) and start again.
