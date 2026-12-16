@@ -1,0 +1,66 @@
+// Turning "2027-01-01T00:00" plus an IANA time zone into an exact instant,
+// using only Intl.DateTimeFormat (no time zone database to ship).
+
+const LOCAL = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/;
+const HAS_OFFSET = /(?:Z|[+-]\d{2}:?\d{2})$/i;
+
+const formatters = {};
+
+function formatter(timeZone) {
+  if (!formatters[timeZone]) {
+    // Throws a RangeError for unknown zones, which is what we want.
+    formatters[timeZone] = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  }
+  return formatters[timeZone];
+}
+
+// Offset of `timeZone` from UTC at the instant `utcMs`, in ms.
+// Asia/Karachi gives +5 h, America/New_York gives -5 h or -4 h.
+export function zoneOffset(utcMs, timeZone) {
+  const parts = {};
+  formatter(timeZone).formatToParts(new Date(utcMs)).forEach((p) => { parts[p.type] = p.value; });
+  const wall = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second);
+  return wall - Math.floor(utcMs / 1000) * 1000;
+}
+
+// The UTC instant at which the wall clock in `timeZone` shows the given
+// date and time. Two passes handle offsets that change around DST.
+export function zonedTimeToUtc(y, mo, d, h, mi, s, timeZone) {
+  const wall = Date.UTC(y, mo - 1, d, h, mi, s);
+  const first = wall - zoneOffset(wall, timeZone);
+  const second = wall - zoneOffset(first, timeZone);
+  return second;
+}
+
+// Accepts a Date, a timestamp in ms, an ISO string with an offset
+// ("2027-01-01T00:00:00Z", "...+05:00"), or a wall-clock string
+// ("2027-01-01", "2027-01-01T18:30") read in `timeZone` (or the visitor's
+// own zone when there is none). Returns ms since the epoch.
+export function parseTarget(to, timeZone) {
+  let ms = NaN;
+  if (to instanceof Date) ms = to.getTime();
+  else if (typeof to === 'number') ms = to;
+  else if (typeof to === 'string') {
+    const text = to.trim();
+    const m = LOCAL.exec(text);
+    if (m && !HAS_OFFSET.test(text)) {
+      const v = m.slice(1).map((x) => (x === undefined ? 0 : Number(x)));
+      ms = timeZone
+        ? zonedTimeToUtc(v[0], v[1], v[2], v[3], v[4], v[5], timeZone)
+        : new Date(v[0], v[1] - 1, v[2], v[3], v[4], v[5]).getTime();
+    } else {
+      ms = Date.parse(text);
+    }
+  }
+  if (!isFinite(ms)) throw new TypeError('countdown-timer-widget: invalid target date "' + to + '"');
+  return ms;
+}
