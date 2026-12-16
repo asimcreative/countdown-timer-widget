@@ -1,6 +1,6 @@
 {
   "name": "@asimcreative/countdown-timer-widget",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tiny, dependency-free countdown timer widget: count down to a date in any IANA time zone, full or compact formats, evergreen per-visitor timers, auto-init from data attributes, multiple instances and screen reader friendly announcements once a minute.",
   "type": "module",
   "main": "dist/countdown-timer-widget.umd.js",
