@@ -327,4 +327,51 @@ export function createCountdown(element, options) {
   return new Countdown(element, options);
 }
 
-export default { Countdown, createCountdown };
+const truthy = (v) => v !== undefined && v !== 'false' && v !== '0';
+
+// Reads options from data attributes:
+//   <div data-countdown="2027-01-01T00:00" data-time-zone="Asia/Karachi"
+//        data-format="compact" data-units="days,hours,minutes"
+//        data-complete-message="We are live!"></div>
+export function optionsFromData(el) {
+  const d = el.dataset;
+  const o = {};
+  if (d.countdown) o.to = d.countdown;
+  ['timeZone', 'format', 'locale', 'completeMessage', 'theme', 'label', 'announce'].forEach((k) => {
+    if (d[k] !== undefined) o[k] = d[k];
+  });
+  if (d.units) o.units = d.units.split(/[\s,]+/);
+  if (d.labels !== undefined) o.labels = d.labels === 'false' || d.labels === 'none' ? false : d.labels;
+  if (d.pad !== undefined) o.pad = truthy(d.pad);
+  if (d.trim !== undefined) o.trim = truthy(d.trim);
+  if (d.evergreen) {
+    o.evergreen = { duration: d.evergreen, key: d.evergreenKey, restart: truthy(d.evergreenRestart) };
+  }
+  return o;
+}
+
+// Starts a countdown for every [data-countdown] element inside `root`
+// (default: the whole document) that does not have one yet. Options passed
+// here are defaults; data attributes win. Returns the instances.
+export function autoInit(root, defaults) {
+  const scope = root || document;
+  const nodes = Array.from(scope.querySelectorAll('[data-countdown]'));
+  if (scope.matches && scope.matches('[data-countdown]')) nodes.unshift(scope);
+  const out = [];
+  nodes.forEach((el) => {
+    const existing = instances.get(el);
+    if (existing) {
+      out.push(existing);
+      return;
+    }
+    try {
+      out.push(new Countdown(el, { ...defaults, ...optionsFromData(el) }));
+    } catch (err) {
+      // One bad element should not stop the others.
+      if (typeof console !== 'undefined') console.warn(err.message, el);
+    }
+  });
+  return out;
+}
+
+export default { Countdown, createCountdown, autoInit, parseTarget, parseDuration };
