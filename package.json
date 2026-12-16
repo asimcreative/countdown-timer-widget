@@ -1,0 +1,34 @@
+{
+  "name": "@asimcreative/countdown-timer-widget",
+  "version": "1.0.0",
+  "description": "Tiny, dependency-free countdown timer widget: count down to a date in any IANA time zone, full or compact formats, evergreen per-visitor timers, auto-init from data attributes, multiple instances and screen reader friendly announcements once a minute.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "countdown",
+    "countdown timer",
+    "timer",
+    "evergreen timer",
+    "timezone",
+    "intl",
+    "vanilla js",
+    "no dependencies",
+    "accessible",
+    "urdu"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://asimcreative.github.io/countdown-timer-widget/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/countdown-timer-widget.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/countdown-timer-widget/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
