@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>countdown-timer-widget: accessible countdown timer with time zones and evergreen mode</title>
+  <meta name="description" content="A dependency-free countdown timer under 6 kB gzip: count down to a date in any IANA time zone, full or compact formats, evergreen per-visitor timers, auto-init from data attributes and screen reader updates once a minute.">
+  <meta name="author" content="Muhammad Asim Saleem">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#030807" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://asimcreative.github.io/countdown-timer-widget/">
+  <link rel="icon" href="demo/favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="countdown-timer-widget">
+  <meta property="og:title" content="countdown-timer-widget: countdown timers with time zones and evergreen mode">
+  <meta property="og:description" content="Count down to a date in any IANA time zone, evergreen per-visitor timers, data attribute auto-init and accessible announcements. No dependencies, under 6 kB gzip.">
+  <meta property="og:url" content="https://asimcreative.github.io/countdown-timer-widget/">
+  <meta property="og:image" content="https://asimcreative.github.io/countdown-timer-widget/demo/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="countdown-timer-widget: days, hours, minutes and seconds boxes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="countdown-timer-widget: countdown timers with time zones and evergreen mode">
+  <meta name="twitter:description" content="Count down to a date in any IANA time zone, evergreen per-visitor timers, data attribute auto-init and accessible announcements. No dependencies, under 6 kB gzip.">
+  <meta name="twitter:image" content="https://asimcreative.github.io/countdown-timer-widget/demo/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "countdown-timer-widget",
+    "description": "Tiny, dependency-free countdown timer widget with IANA time zones, evergreen mode and accessible announcements.",
+    "codeRepository": "https://github.com/asimcreative/countdown-timer-widget",
+    "programmingLanguage": "JavaScript",
+    "license": "https://opensource.org/licenses/MIT",
+    "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+  }
+  </script>
+
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('asim-demo-theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="demo/demo.css">
+  <style>
+    .ctw { --ctw-accent: var(--accent-ink); --ctw-font: var(--font); }
+    .ctw[data-theme="dark"] { --ctw-bg: var(--bg-elev-2); --ctw-fg: var(--text); --ctw-muted: var(--text-muted); --ctw-border: var(--border-strong); }
+    .hero-timer { margin: 30px auto 6px; display: flex; justify-content: center; }
+    .hero-timer .ctw { --ctw-size: clamp(2rem, 6vw, 3.4rem); --ctw-box: clamp(4.4rem, 13vw, 7rem); --ctw-gap: 12px; }
+    .hero-timer .ctw-display { justify-content: center; }
+    .caption { margin: 8px 0 0; color: var(--text-muted); font-size: 14px; }
+    .heard { margin: 14px auto 0; max-width: 560px; padding: 10px 14px; border: 1px dashed var(--border-strong); border-radius: 12px; color: var(--text-muted); font-size: 14px; }
+    .heard b { color: var(--text); font-weight: 600; }
+    .preview { min-height: 150px; display: grid; place-items: center; padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-inset); margin-bottom: 14px; overflow-x: auto; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .units { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+    .example .ctw { --ctw-size: 1.8rem; --ctw-box: 4rem; }
+    .example h3 { margin-bottom: 4px; }
+    .example p { margin-bottom: 14px; }
+    .compact-demo { font-size: 1.6rem; color: var(--accent-ink); }
+    .urdu-card { font-family: var(--urdu); }
+    .urdu-card .ctw-value { font-family: var(--font); }
+    .done-note { margin-top: 10px; min-height: 1.6em; color: var(--accent-ink); font-weight: 600; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-logo" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M12 13l3 2M9.5 2.5h5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h8.5A1.5 1.5 0 0 1 15 5v.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-a11y" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5c4.5 1.2 9.5 1.2 14 0M12 10v5m0 0-3.5 6M12 15l3.5 6"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-1.4-1.2-1.7-1.2-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="countdown-timer-widget home">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>
+        <span>countdown-timer-widget</span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="https://github.com/asimcreative/countdown-timer-widget">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
+        </a>
+        <button class="btn btn-ghost btn-icon btn-sm" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <span class="eyebrow"><b>v1.0.0</b> zero dependencies, MIT</span>
+        <h1>Countdown timers,<br><span>in any time zone</span></h1>
+        <p class="lead">Count down to launches, sales and events in the right time zone, run evergreen offers per visitor and start everything from data attributes. Screen readers hear the time once a minute, not every second.</p>
+
+        <div class="hero-timer">
+          <div id="hero-countdown" data-countdown="2027-01-01T00:00" data-time-zone="Asia/Karachi" data-label="Time until New Year 2027 in Karachi" data-complete-message="Happy New Year 2027!">New Year 2027 in Karachi</div>
+        </div>
+        <p class="caption">Until 1 January 2027, 00:00 in Asia/Karachi (PKT), wherever you are.</p>
+        <p class="heard" aria-hidden="true">Screen readers hear: <b id="heard">…</b></p>
+
+        <div class="install">
+          <code id="install-cmd">npm install @asimcreative/countdown-timer-widget</code>
+          <button class="btn btn-sm copy" type="button" data-copy="#install-cmd"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button>
+        </div>
+        <ul class="badges" aria-label="Highlights">
+          <li><strong>&lt;6 kB</strong> min+gzip</li>
+          <li><strong>0</strong> dependencies</li>
+          <li><strong>IANA</strong> time zones</li>
+          <li><strong>Evergreen</strong> mode</li>
+          <li><strong>TypeScript</strong> types</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="playground" aria-labelledby="playground-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="playground-title">Playground</h2>
+          <p>Pick a date, a time zone and a format. Copy the HTML on the right and paste it into any page.</p>
+        </div>
+        <div class="grid grid-2">
+          <div class="card controls">
+            <div class="two">
+              <label class="field"><span>Target date and time</span><input type="datetime-local" id="opt-to" step="1"></label>
+              <label class="field"><span>Time zone</span>
+                <select id="opt-zone">
+                  <option value="">Visitor's own zone</option>
+                  <option value="Asia/Karachi" selected>Asia/Karachi</option>
+                  <option value="Asia/Dubai">Asia/Dubai</option>
+                  <option value="Asia/Kolkata">Asia/Kolkata</option>
+                  <option value="Europe/London">Europe/London</option>
+                  <option value="Europe/Berlin">Europe/Berlin</option>
+                  <option value="America/New_York">America/New_York</option>
+                  <option value="America/Los_Angeles">America/Los_Angeles</option>
+                  <option value="Australia/Sydney">Australia/Sydney</option>
+                  <option value="UTC">UTC</option>
+                </select>
+              </label>
+            </div>
+            <div class="two">
+              <label class="field"><span>Format</span>
+                <select id="opt-format">
+                  <option value="full">Full (boxes)</option>
+                  <option value="compact">Compact (2d 03:04:05)</option>
+                </select>
+              </label>
+              <label class="field"><span>Labels</span>
+                <select id="opt-labels">
+                  <option value="long">Long</option>
+                  <option value="short">Short</option>
+                  <option value="narrow">Narrow</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+            </div>
+            <div class="two">
+              <label class="field"><span>Language</span>
+                <select id="opt-locale">
+                  <option value="en">English</option>
+                  <option value="ur">اردو (Urdu)</option>
+                  <option value="ar">العربية (Arabic)</option>
+                  <option value="de">Deutsch</option>
+                  <option value="fr">Français</option>
+                </select>
+              </label>
+              <label class="field"><span>Completion message</span><input type="text" id="opt-message" value="We are live!"></label>
+            </div>
+            <fieldset class="field">
+              <legend>Units</legend>
+              <div class="units">
+                <label class="check"><input type="checkbox" name="unit" value="days" checked> Days</label>
+                <label class="check"><input type="checkbox" name="unit" value="hours" checked> Hours</label>
+                <label class="check"><input type="checkbox" name="unit" value="minutes" checked> Minutes</label>
+                <label class="check"><input type="checkbox" name="unit" value="seconds" checked> Seconds</label>
+                <label class="check"><input type="checkbox" id="opt-trim"> Hide leading zeros</label>
+              </div>
+            </fieldset>
+          </div>
+          <div>
+            <div class="preview" id="preview-wrap"><div id="preview"></div></div>
+            <div class="code">
+              <div class="code-head"><span>HTML</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
+              <pre><code id="snippet" data-lang="html"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="examples-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="examples-title">Examples</h2>
+          <p>Four independent instances, all started by <code>autoInit()</code> from their data attributes and driven by one shared clock.</p>
+        </div>
+        <div class="grid grid-2">
+          <div class="card example">
+            <h3>Evergreen flash sale</h3>
+            <p>Two hours from your first visit, remembered in localStorage, and it starts again when it runs out.</p>
+            <div class="compact-demo">Sale ends in <span id="flash" data-countdown data-evergreen="2h" data-evergreen-key="demo-flash" data-evergreen-restart data-format="compact" data-units="hours,minutes,seconds" data-label="Flash sale ends in"></span></div>
+            <div class="row" style="margin-top:12px"><button class="btn btn-sm" type="button" id="flash-reset">Reset my timer</button></div>
+          </div>
+          <div class="card example urdu-card" lang="ur" dir="rtl">
+            <h3>یومِ پاکستان ۲۰۲۷</h3>
+            <p>اردو لیبلز اور اعلانات، دائیں سے بائیں، Asia/Karachi کے وقت کے مطابق۔</p>
+            <div id="urdu-countdown" data-countdown="2027-03-23T00:00" data-time-zone="Asia/Karachi" data-labels="long" data-label="یومِ پاکستان میں باقی وقت" data-complete-message="یومِ پاکستان مبارک!"></div>
+          </div>
+          <div class="card example">
+            <h3>Short demo with a completion message</h3>
+            <p>Fifteen seconds, then <code>onComplete</code> runs and the message replaces the digits.</p>
+            <div id="short-countdown"></div>
+            <div class="row" style="margin-top:12px"><button class="btn btn-sm btn-primary" type="button" id="short-start">Start a 15 second countdown</button></div>
+            <p class="done-note" id="done-note" role="status"></p>
+          </div>
+          <div class="card example">
+            <h3>Hours only, trimmed</h3>
+            <p>Days rolled into hours, short labels, no seconds. Good for "ships in" messages.</p>
+            <div data-countdown="2027-01-15T17:00" data-time-zone="Europe/London" data-units="hours,minutes" data-labels="short" data-label="Order cut-off for January dispatch in"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="usage" aria-labelledby="usage-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="usage-title">Usage</h2>
+          <p>Use data attributes with the script tag, or the JavaScript API with npm.</p>
+        </div>
+        <div class="examples">
+          <div class="grid grid-2">
+            <div class="code">
+              <div class="code-head"><span>Script tag and data attributes</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
+<pre><code data-lang="html">&lt;div data-countdown="2027-01-01T00:00"
+     data-time-zone="Asia/Karachi"
+     data-label="New Year in Karachi"
+     data-complete-message="Happy New Year!"&gt;
+  1 January 2027, midnight PKT
+&lt;/div&gt;
+
+&lt;script src="https://cdn.jsdelivr.net/npm/@asimcreative/countdown-timer-widget@1/dist/countdown-timer-widget.min.js"&gt;&lt;/script&gt;</code></pre>
+            </div>
+            <div class="code">
+              <div class="code-head"><span>ES module</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
+<pre><code data-lang="js">import { Countdown } from '@asimcreative/countdown-timer-widget';
+
+const launch = new Countdown('#launch', {
+  to: '2027-03-01T09:00',
+  timeZone: 'Asia/Karachi',
+  format: 'compact',
+  label: 'Launch in',
+  onComplete: () =&gt; location.reload(),
+});
+
+launch.remaining(); // ms left</code></pre>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="code">
+              <div class="code-head"><span>Evergreen offer</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
+<pre><code data-lang="js">new Countdown('#offer', {
+  evergreen: { duration: '48h', key: 'welcome-offer' },
+  completeMessage: 'This offer has ended',
+});</code></pre>
+            </div>
+            <div class="code">
+              <div class="code-head"><span>Urdu announcements</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
+<pre><code data-lang="js">new Countdown('#eid', {
+  to: '2027-03-10T00:00',
+  timeZone: 'Asia/Karachi',
+  locale: 'ur',
+  strings: {
+    remaining: '{time} باقی ہیں',
+    lessThanMinute: 'ایک منٹ سے کم وقت باقی ہے',
+  },
+});</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head"><h2 id="features-title">What you get</h2></div>
+        <div class="grid grid-3">
+          <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><h3>Real time zones</h3><p>Wall-clock targets in any IANA zone with DST handled, using <code>Intl</code> only. No time zone database to ship.</p></div>
+          <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><h3>Evergreen mode</h3><p>A per-visitor deadline from the first visit, stored in localStorage, with optional restart.</p></div>
+          <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><h3>Data attributes</h3><p>Every option has a <code>data-*</code> attribute, and the script tag build starts them for you.</p></div>
+          <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-a11y"/></svg><h3>Calm announcements</h3><p><code>role="timer"</code> with a live sentence that changes once a minute. Digits stay out of the way.</p></div>
+          <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><h3>Many instances</h3><p>One shared clock aligned to the second keeps every timer in step without drift.</p></div>
+          <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg><h3>Themable</h3><p>Light, dark or system theme, CSS variables for every colour and size, reduced motion respected.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="a11y-title">
+      <div class="wrap">
+        <div class="section-head"><h2 id="a11y-title">Accessibility</h2></div>
+        <div class="card">
+          <ul class="list">
+            <li><strong>Named timer.</strong> Each widget is a <code>role="timer"</code> with an optional accessible name such as "Sale ends in".</li>
+            <li><strong>Once a minute.</strong> Digits are hidden from assistive technology; a polite live region says "2 days, 3 hours and 4 minutes remaining" and only changes when the minute does.</li>
+            <li><strong>In the page language.</strong> Units and lists come from <code>Intl</code>, and the sentences can be translated.</li>
+            <li><strong>Steady layout.</strong> Tabular digits, reduced motion support and right-to-left layouts.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Built by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a> &middot; <a href="https://github.com/asimcreative/countdown-timer-widget">Source on GitHub</a> &middot; MIT License</p>
+      <p><a href="https://www.npmjs.com/package/@asimcreative/countdown-timer-widget">npm</a> &middot; <a href="https://github.com/asimcreative/countdown-timer-widget/blob/main/CHANGELOG.md">Changelog</a></p>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></p>
+
+  <script src="demo/site.js"></script>
+  <script src="dist/countdown-timer-widget.min.js" data-manual></script>
+  <script src="demo/demo.js"></script>
+</body>
+</html>
