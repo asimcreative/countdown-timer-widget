@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>countdown-timer-widget: accessible countdown timer with time zones and evergreen mode</title>
-  <meta name="description" content="A dependency-free countdown timer under 6 kB gzip: count down to a date in any IANA time zone, full or compact formats, evergreen per-visitor timers, auto-init from data attributes and screen reader updates once a minute.">
+  <title>Countdown Timer Widget for Websites | countdown-timer-widget</title>
+  <meta name="description" content="Free JavaScript countdown timer widget for websites: count down to a date in any time zone, evergreen sale timers, data attributes, Urdu. No dependencies.">
   <meta name="author" content="Muhammad Asim Saleem">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#030807" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="countdown-timer-widget">
-  <meta property="og:title" content="countdown-timer-widget: countdown timers with time zones and evergreen mode">
+  <meta property="og:title" content="Free countdown timer widget for websites, with time zones">
   <meta property="og:description" content="Count down to a date in any IANA time zone, evergreen per-visitor timers, data attribute auto-init and accessible announcements. No dependencies, under 6 kB gzip.">
   <meta property="og:url" content="https://asimcreative.github.io/countdown-timer-widget/">
   <meta property="og:image" content="https://asimcreative.github.io/countdown-timer-widget/demo/og.png">
@@ -22,20 +22,47 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="countdown-timer-widget: days, hours, minutes and seconds boxes">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="countdown-timer-widget: countdown timers with time zones and evergreen mode">
+  <meta name="twitter:title" content="Free countdown timer widget for websites, with time zones">
   <meta name="twitter:description" content="Count down to a date in any IANA time zone, evergreen per-visitor timers, data attribute auto-init and accessible announcements. No dependencies, under 6 kB gzip.">
   <meta name="twitter:image" content="https://asimcreative.github.io/countdown-timer-widget/demo/og.png">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": "countdown-timer-widget",
-    "description": "Tiny, dependency-free countdown timer widget with IANA time zones, evergreen mode and accessible announcements.",
-    "codeRepository": "https://github.com/asimcreative/countdown-timer-widget",
-    "programmingLanguage": "JavaScript",
-    "license": "https://opensource.org/licenses/MIT",
-    "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "countdown-timer-widget",
+        "alternateName": "Countdown timer widget in JavaScript",
+        "url": "https://asimcreative.github.io/countdown-timer-widget/",
+        "description": "Free, open-source JavaScript countdown timer widget for websites. Counts down to a date in any IANA time zone, runs evergreen per-visitor timers, starts from data attributes and announces the time left to screen readers once a minute. No dependencies, under 6 kB min+gzip.",
+        "codeRepository": "https://github.com/asimcreative/countdown-timer-widget",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": "Web browser",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (web browser)",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "image": "https://asimcreative.github.io/countdown-timer-widget/demo/og.png",
+        "author": {
+          "@type": "Person",
+          "name": "Muhammad Asim Saleem",
+          "url": "https://www.asimsaleem.dev",
+          "sameAs": ["https://github.com/asimcreative", "https://www.linkedin.com/in/asimcreative"]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {"@type": "Question", "name": "Is this countdown timer free to use?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is open source under the MIT licence, so you can use it on personal and commercial websites for free."}},
+          {"@type": "Question", "name": "How do I add a countdown timer to my website?", "acceptedAnswer": {"@type": "Answer", "text": "Add an element with a data-countdown attribute set to the target date (plus data-time-zone if needed) and include the script from the CDN. The script finds every [data-countdown] element and starts it, so no extra JavaScript is needed."}},
+          {"@type": "Question", "name": "Can it count down in a specific time zone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Give a wall-clock time and any IANA time zone, such as Asia/Karachi, Europe/London or America/New_York, and daylight saving time is handled with the browser's Intl API."}},
+          {"@type": "Question", "name": "What is an evergreen countdown timer?", "acceptedAnswer": {"@type": "Answer", "text": "A timer that starts on each visitor's first visit, for example 48 hours from then. The start time is kept in localStorage, and the timer can start again when it runs out."}},
+          {"@type": "Question", "name": "Does it work with Urdu or other languages?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Unit names come from the browser's Intl API in the page language, the announcement sentences can be translated, and right-to-left layouts such as Urdu and Arabic are supported."}},
+          {"@type": "Question", "name": "How big is it?", "acceptedAnswer": {"@type": "Answer", "text": "The minified build with styles included is under 6 kB min+gzip and has no dependencies. A test fails if a build goes over that budget."}}
+        ]
+      }
+    ]
   }
   </script>
 
@@ -110,8 +137,8 @@
     <section class="hero">
       <div class="wrap">
         <span class="eyebrow"><b>v1.0.1</b> zero dependencies, MIT</span>
-        <h1>Countdown timers,<br><span>in any time zone</span></h1>
-        <p class="lead">Count down to launches, sales and events in the right time zone, run evergreen offers per visitor and start everything from data attributes. Screen readers hear the time once a minute, not every second.</p>
+        <h1>Countdown timer widget<br><span>in any time zone</span></h1>
+        <p class="lead">countdown-timer-widget is a free, open-source JavaScript countdown timer for websites that counts down to launches, sales and events in the right time zone. Run evergreen offers per visitor and start everything from data attributes. Screen readers hear the time once a minute, not every second.</p>
 
         <div class="hero-timer">
           <div id="hero-countdown" data-countdown="2027-01-01T00:00" data-time-zone="Asia/Karachi" data-label="Time until New Year 2027 in Karachi" data-complete-message="Happy New Year 2027!">New Year 2027 in Karachi</div>
@@ -214,7 +241,7 @@
           <h2 id="examples-title">Examples</h2>
           <p>Four independent instances, all started by <code>autoInit()</code> from their data attributes and driven by one shared clock.</p>
         </div>
-        <div class="grid grid-2">
+        <div class="grid grid-4">
           <div class="card example">
             <h3>Evergreen flash sale</h3>
             <p>Two hours from your first visit, remembered in localStorage, and it starts again when it runs out.</p>
@@ -248,8 +275,7 @@
           <h2 id="usage-title">Usage</h2>
           <p>Use data attributes with the script tag, or the JavaScript API with npm.</p>
         </div>
-        <div class="examples">
-          <div class="grid grid-2">
+        <div class="grid grid-4">
             <div class="code">
               <div class="code-head"><span>Script tag and data attributes</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
 <pre><code data-lang="html">&lt;div data-countdown="2027-01-01T00:00"
@@ -275,8 +301,6 @@ const launch = new Countdown('#launch', {
 
 launch.remaining(); // ms left</code></pre>
             </div>
-          </div>
-          <div class="grid grid-2">
             <div class="code">
               <div class="code-head"><span>Evergreen offer</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
 <pre><code data-lang="js">new Countdown('#offer', {
@@ -296,7 +320,6 @@ launch.remaining(); // ms left</code></pre>
   },
 });</code></pre>
             </div>
-          </div>
         </div>
       </div>
     </section>
@@ -304,7 +327,7 @@ launch.remaining(); // ms left</code></pre>
     <section aria-labelledby="features-title">
       <div class="wrap">
         <div class="section-head"><h2 id="features-title">What you get</h2></div>
-        <div class="grid grid-3">
+        <div class="grid grid-6">
           <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><h3>Real time zones</h3><p>Wall-clock targets in any IANA zone with DST handled, using <code>Intl</code> only. No time zone database to ship.</p></div>
           <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><h3>Evergreen mode</h3><p>A per-visitor deadline from the first visit, stored in localStorage, with optional restart.</p></div>
           <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><h3>Data attributes</h3><p>Every option has a <code>data-*</code> attribute, and the script tag build starts them for you.</p></div>
@@ -325,6 +348,21 @@ launch.remaining(); // ms left</code></pre>
             <li><strong>In the page language.</strong> Units and lists come from <code>Intl</code>, and the sentences can be translated.</li>
             <li><strong>Steady layout.</strong> Tabular digits, reduced motion support and right-to-left layouts.</li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head"><h2 id="faq-title">About this widget and FAQ</h2></div>
+        <p class="about">countdown-timer-widget is a small, MIT-licensed JavaScript library by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a> for countdown timers on websites: product launches, sales, events, offers and New Year or Eid countdowns. It counts down to a date in any IANA time zone using <code>Intl</code> only, keeps every timer on one shared clock, and works from npm, a CDN script tag or plain data attributes.</p>
+        <div class="grid grid-3">
+          <div class="card faq"><h3>Is this countdown timer free to use?</h3><p>Yes. It is open source under the MIT licence, so you can use it on personal and commercial websites for free.</p></div>
+          <div class="card faq"><h3>How do I add a countdown timer to my website?</h3><p>Add an element with a <code>data-countdown</code> attribute set to the target date (plus <code>data-time-zone</code> if needed) and include the script from the CDN. The script finds every <code>[data-countdown]</code> element and starts it, so no extra JavaScript is needed.</p></div>
+          <div class="card faq"><h3>Can it count down in a specific time zone?</h3><p>Yes. Give a wall-clock time and any IANA time zone, such as Asia/Karachi, Europe/London or America/New_York, and daylight saving time is handled with the browser's <code>Intl</code> API.</p></div>
+          <div class="card faq"><h3>What is an evergreen countdown timer?</h3><p>A timer that starts on each visitor's first visit, for example 48 hours from then. The start time is kept in localStorage, and the timer can start again when it runs out.</p></div>
+          <div class="card faq"><h3>Does it work with Urdu or other languages?</h3><p>Yes. Unit names come from the browser's <code>Intl</code> API in the page language, the announcement sentences can be translated, and right-to-left layouts such as Urdu and Arabic are supported.</p></div>
+          <div class="card faq"><h3>How big is it?</h3><p>The minified build with styles included is under 6 kB min+gzip and has no dependencies. A test fails if a build goes over that budget.</p></div>
         </div>
       </div>
     </section>
