@@ -2,6 +2,7 @@
 
 A tiny, dependency-free countdown timer for launches, sales, events and offers. Count down to a date in any IANA time zone, show days, hours, minutes and seconds or a compact clock, run evergreen timers that start on each visitor's first visit, and drop it in with data attributes. Screen readers hear the time left once a minute instead of every second. Under 6 kB min+gzip.
 
+[![CI](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml)
 [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size)
 [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json)
 [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts)
