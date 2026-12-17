@@ -1,10 +1,16 @@
-# countdown-timer-widget
+# countdown-timer-widget: free JavaScript countdown timer widget for websites
 
-A tiny, dependency-free countdown timer for launches, sales, events and offers. Count down to a date in any IANA time zone, show days, hours, minutes and seconds or a compact clock, run evergreen timers that start on each visitor's first visit, and drop it in with data attributes. Screen readers hear the time left once a minute instead of every second. Under 6 kB min+gzip.
+countdown-timer-widget is a free, open-source JavaScript countdown timer widget for websites that counts down to launches, sales, events and offers in any time zone. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev), has no dependencies and works from npm, a CDN script tag or plain data attributes.
+
+Count down to a date in any IANA time zone, show days, hours, minutes and seconds or a compact clock, run evergreen timers that start on each visitor's first visit, and drop it in with data attributes. Screen readers hear the time left once a minute instead of every second. Under 6 kB min+gzip.
 
 [![CI](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml) [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size) [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json) [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Live demo:** https://asimcreative.github.io/countdown-timer-widget/
+
+**Install:** `npm install github:asimcreative/countdown-timer-widget`
+
+[![countdown-timer-widget demo page with a days, hours, minutes and seconds countdown to New Year 2027 in Asia/Karachi](docs/screenshot.webp)](https://asimcreative.github.io/countdown-timer-widget/)
 
 ```html
 <div data-countdown="2027-01-01T00:00" data-time-zone="Asia/Karachi"
@@ -252,6 +258,32 @@ Source is in `src/` as plain ES modules. `dist/` is committed so the demo page a
 ## Contributing
 
 Issues and pull requests are welcome. Please keep it small and dependency-free, add a test for any behaviour change and run `npm test` and `npm run build`. For larger changes, open an issue first.
+
+## FAQ
+
+### Is this countdown timer free to use?
+
+Yes. It is open source under the MIT licence, so you can use it on personal and commercial websites for free.
+
+### How do I add a countdown timer to my website?
+
+Add an element with a `data-countdown` attribute set to the target date (plus `data-time-zone` if needed) and include the script from the CDN, as in the example at the top. The script finds every `[data-countdown]` element and starts it, so no extra JavaScript is needed.
+
+### Can it count down in a specific time zone?
+
+Yes. Give a wall-clock time and any IANA time zone, such as `Asia/Karachi`, `Europe/London` or `America/New_York`, and daylight saving time is handled with the browser's `Intl` API.
+
+### What is an evergreen countdown timer?
+
+A timer that starts on each visitor's first visit, for example 48 hours from then. The start time is kept in localStorage, and the timer can start again when it runs out (see [Evergreen timers](#evergreen-timers)).
+
+### Does it work with Urdu or other languages?
+
+Yes. Unit names come from the browser's `Intl` API in the page language, the announcement sentences can be translated, and right-to-left layouts such as Urdu and Arabic are supported.
+
+### How big is it?
+
+The minified build with styles included is under 6 kB min+gzip and has no dependencies. A test fails if a build goes over that budget.
 
 ## License
 
