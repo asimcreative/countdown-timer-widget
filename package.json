@@ -52,7 +52,7 @@
     "url": "https://github.com/asimcreative/countdown-timer-widget/issues"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "devDependencies": {
     "esbuild": "^0.25.12",
