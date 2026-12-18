@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Wall-clock targets that do not exist, such as `2027-02-30`, `2027-13-01` or `2027-01-01T24:00`, were silently rolled over (to 2 March, to January 2028, to the next day) and the widget counted down to the wrong moment. They now throw a `TypeError` like any other invalid date, so `autoInit` skips the element with a console warning.
+
 ## 1.0.1 - 2026-12-16
 
 ### Changed

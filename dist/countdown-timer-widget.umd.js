@@ -93,7 +93,9 @@ var __lib = (() => {
       const m = LOCAL.exec(text);
       if (m && !HAS_OFFSET.test(text)) {
         const v = m.slice(1).map((x) => x === void 0 ? 0 : Number(x));
-        ms = timeZone ? zonedTimeToUtc(v[0], v[1], v[2], v[3], v[4], v[5], timeZone) : new Date(v[0], v[1] - 1, v[2], v[3], v[4], v[5]).getTime();
+        const daysInMonth = new Date(Date.UTC(v[0], v[1], 0)).getUTCDate();
+        const valid = v[1] >= 1 && v[1] <= 12 && v[2] >= 1 && v[2] <= daysInMonth && v[3] <= 23 && v[4] <= 59 && v[5] <= 59;
+        ms = !valid ? NaN : timeZone ? zonedTimeToUtc(v[0], v[1], v[2], v[3], v[4], v[5], timeZone) : new Date(v[0], v[1] - 1, v[2], v[3], v[4], v[5]).getTime();
       } else {
         ms = Date.parse(text);
       }

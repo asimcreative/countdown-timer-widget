@@ -46,6 +46,15 @@ test('rejects invalid targets and zones', () => {
   assert.throws(() => parseTarget('2027-01-01T00:00', 'Mars/Olympus_Mons'), RangeError);
 });
 
+test('rejects wall-clock dates and times that do not exist instead of rolling them over', () => {
+  for (const bad of ['2027-02-29', '2027-02-30T10:00', '2027-04-31', '2027-13-01', '2027-00-10', '2027-01-00', '2027-01-01T24:00', '2027-01-01T10:60', '2027-01-01T10:00:60']) {
+    assert.throws(() => parseTarget(bad, 'UTC'), TypeError, bad);
+    assert.throws(() => parseTarget(bad), TypeError, bad);
+  }
+  // Leap day in a leap year and the last moment of a day are fine.
+  assert.equal(iso(parseTarget('2028-02-29T23:59:59', 'UTC')), '2028-02-29T23:59:59.000Z');
+});
+
 test('parses evergreen durations', () => {
   assert.equal(parseDuration('48h'), 48 * 3600000);
   assert.equal(parseDuration('2d 6h'), 54 * 3600000);
