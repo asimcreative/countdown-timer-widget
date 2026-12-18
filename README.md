@@ -81,7 +81,7 @@ new Countdown('#c', { to: '2027-01-01T00:00:00+05:00' });
 new Countdown('#d', { to: new Date(2027, 0, 1) });   // visitor's own midnight
 ```
 
-Wall-clock strings (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`) are read in `timeZone`, or in the visitor's own zone when you leave it out. Daylight saving is handled; a time skipped when clocks go forward (02:30 on a spring-forward night) moves forward by the gap. Unknown zones throw a `RangeError`.
+Wall-clock strings (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`) are read in `timeZone`, or in the visitor's own zone when you leave it out. Daylight saving is handled; a time skipped when clocks go forward (02:30 on a spring-forward night) moves forward by the gap. Unknown zones throw a `RangeError`. Dates and times that do not exist on the calendar or clock (`2027-02-30`, `2027-13-01`, `24:00`) throw a `TypeError` instead of rolling over to another day.
 
 ### Formats
 
