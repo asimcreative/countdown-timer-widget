@@ -1,4 +1,4 @@
-/*! countdown-timer-widget v1.0.1 | MIT License | (c) 2026 Muhammad Asim Saleem | https://github.com/asimcreative/countdown-timer-widget */
+/*! countdown-timer-widget v1.0.2 | MIT License | (c) 2026 Muhammad Asim Saleem | https://github.com/asimcreative/countdown-timer-widget */
 // src/styles.js
 var dark = "--ctw-bg:#151b26;--ctw-fg:#eef2f7;--ctw-muted:#a3adbd;--ctw-border:rgba(255,255,255,.12);--ctw-accent:#4ade80;color-scheme:dark";
 var css = `
