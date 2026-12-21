@@ -16,7 +16,7 @@ Count down to a date in any IANA time zone, show days, hours, minutes and second
 <div data-countdown="2027-01-01T00:00" data-time-zone="Asia/Karachi"
      data-complete-message="Happy New Year!">New Year in Karachi</div>
 
-<script src="https://cdn.jsdelivr.net/gh/asimcreative/countdown-timer-widget@v1.0.1/dist/countdown-timer-widget.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/asimcreative/countdown-timer-widget@v1.0.2/dist/countdown-timer-widget.min.js"></script>
 ```
 
 That is all: the script finds every `[data-countdown]` element and starts it.
@@ -58,7 +58,7 @@ CommonJS works too: `const { Countdown } = require('@asimcreative/countdown-time
 ### Script tag
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/asimcreative/countdown-timer-widget@v1.0.1/dist/countdown-timer-widget.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/asimcreative/countdown-timer-widget@v1.0.2/dist/countdown-timer-widget.min.js"></script>
 ```
 
 The UMD build exposes `window.CountdownTimerWidget` (`Countdown`, `createCountdown`, `autoInit`, `parseTarget`, `parseDuration`) and auto-initialises `[data-countdown]` elements when the page is ready. Add `data-manual` to the script tag to turn that off. An ES module build is at `dist/countdown-timer-widget.min.mjs`.
