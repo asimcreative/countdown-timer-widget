@@ -321,7 +321,8 @@ export class Countdown {
   // Change options (for example a new target) and start again.
   update(options) {
     this.stop();
-    this.options = { ...this.options, ...options };
+    const strings = { ...this.options.strings, ...(options && options.strings) };
+    this.options = { ...this.options, ...options, strings };
     this._setup();
     if (this.options.autoStart) this.start();
     else this.render();
