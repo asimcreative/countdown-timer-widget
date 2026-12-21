@@ -103,6 +103,30 @@ test('onTick receives the parts', (t) => {
   assert.equal(parts.days, 0);
 });
 
+test('an error in one callback does not stop the other countdowns', (t) => {
+  // The mocked clock cannot go on after a timer that throws, so the error
+  // that is thrown again (a timer without a delay) is collected here.
+  const rethrown = [];
+  const later = globalThis.setTimeout;
+  t.mock.method(globalThis, 'setTimeout', (fn, ms) => (ms === undefined ? rethrown.push(fn) : later(fn, ms)));
+  let calls = 0;
+  make('#a', {
+    to: NOW + 10 * SEC,
+    onTick() {
+      calls += 1;
+      if (calls === 2) throw new Error('boom');
+    },
+  });
+  make('#b', { to: NOW + 10 * SEC });
+  t.mock.timers.tick(1005);
+  assert.equal(values($('#b'))[3], '09');
+  t.mock.timers.tick(2000);
+  assert.equal(values($('#a'))[3], '07');
+  assert.equal(values($('#b'))[3], '07');
+  assert.equal(rethrown.length, 1);
+  assert.throws(rethrown[0], /boom/);
+});
+
 test('completes with a callback, an event and a message', (t) => {
   const onComplete = mock.fn();
   const events = [];

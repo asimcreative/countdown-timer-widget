@@ -221,7 +221,15 @@ var __lib = (() => {
     if (clock || !running.size) return;
     clock = setTimeout(() => {
       clock = null;
-      running.forEach((c) => c.tick());
+      running.forEach((c) => {
+        try {
+          c.tick();
+        } catch (err) {
+          setTimeout(() => {
+            throw err;
+          });
+        }
+      });
       schedule();
     }, 1e3 - Date.now() % 1e3 + 5);
   }

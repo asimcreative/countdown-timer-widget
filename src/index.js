@@ -42,7 +42,15 @@ function schedule() {
   if (clock || !running.size) return;
   clock = setTimeout(() => {
     clock = null;
-    running.forEach((c) => c.tick());
+    running.forEach((c) => {
+      try {
+        c.tick();
+      } catch (err) {
+        // A failing callback must not stop the clock for the other countdowns.
+        // Thrown again on its own, so the page still sees an uncaught error.
+        setTimeout(() => { throw err; });
+      }
+    });
     schedule();
   }, 1000 - (Date.now() % 1000) + 5);
 }
