@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Wall-clock targets that do not exist, such as `2027-02-30`, `2027-13-01` or `2027-01-01T24:00`, were silently rolled over (to 2 March, to January 2028, to the next day) and the widget counted down to the wrong moment. They now throw a `TypeError` like any other invalid date, so `autoInit` skips the element with a console warning.
 - An error thrown in one countdown's `onTick` or `onComplete` callback stopped the clock shared by all countdowns, so every timer on the page froze. The error is still reported as uncaught, but the clock keeps running.
+- `update({ strings: { ... } })` replaced all announcement texts instead of only the given ones, so a partial update threw `Cannot read properties of undefined (reading 'replace')` and left the countdown stopped, or announced "undefined". The other texts are now kept, as in the constructor.
 
 ## 1.0.1 - 2026-12-16
 

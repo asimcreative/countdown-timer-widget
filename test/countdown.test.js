@@ -187,6 +187,16 @@ test('announcement text is translatable and can be turned off', () => {
   assert.equal(sr($('#b')), null);
 });
 
+test('update() with one string keeps the other strings', (t) => {
+  const c = make('#a', { to: NOW + 3 * HOUR, strings: { complete: 'Offer over' } });
+  c.update({ strings: { lessThanMinute: 'Nearly done' } });
+  assert.equal(sr($('#a')).textContent, '3 hours remaining');
+  c.update({ to: NOW + 30 * SEC });
+  assert.equal(sr($('#a')).textContent, 'Nearly done');
+  t.mock.timers.tick(31 * SEC);
+  assert.equal(sr($('#a')).textContent, 'Offer over');
+});
+
 test('evergreen: the same deadline for a visitor across page loads', (t) => {
   const c = make('#a', { evergreen: '48h' });
   assert.equal(c.remaining(), 48 * HOUR);
