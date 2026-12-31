@@ -4,11 +4,11 @@ countdown-timer-widget is a free, open-source JavaScript countdown timer widget 
 
 Count down to a date in any IANA time zone, show days, hours, minutes and seconds or a compact clock, run evergreen timers that start on each visitor's first visit, and drop it in with data attributes. Screen readers hear the time left once a minute instead of every second. Under 6 kB min+gzip.
 
-[![CI](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml) [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size) [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json) [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/countdown-timer-widget/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@asimcreative/countdown-timer-widget.svg)](https://www.npmjs.com/package/@asimcreative/countdown-timer-widget) [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size) [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json) [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Live demo:** https://asimcreative.github.io/countdown-timer-widget/
 
-**Install:** `npm install github:asimcreative/countdown-timer-widget`
+**Install:** `npm install @asimcreative/countdown-timer-widget`
 
 [![countdown-timer-widget demo page with a days, hours, minutes and seconds countdown to New Year 2027 in Asia/Karachi](docs/screenshot.webp)](https://asimcreative.github.io/countdown-timer-widget/)
 
@@ -36,10 +36,8 @@ That is all: the script finds every `[data-countdown]` element and starts it.
 ## Install
 
 ```bash
-npm install github:asimcreative/countdown-timer-widget
+npm install @asimcreative/countdown-timer-widget
 ```
-
-Not on npm yet, so npm installs it straight from GitHub.
 
 ```js
 import { Countdown, autoInit } from '@asimcreative/countdown-timer-widget';

@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## 1.0.2 - 2026-12-21
 
+Published to npm as `@asimcreative/countdown-timer-widget`.
+
 ### Fixed
 
 - Wall-clock targets that do not exist, such as `2027-02-30`, `2027-13-01` or `2027-01-01T24:00`, were silently rolled over (to 2 March, to January 2028, to the next day) and the widget counted down to the wrong moment. They now throw a `TypeError` like any other invalid date, so `autoInit` skips the element with a console warning.
